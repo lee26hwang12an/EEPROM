@@ -161,6 +161,8 @@ void M95P08EEPROM::writeVolatileRegister(uint8_t data)
 }
 
 
+uint32_t dbgEEPROMWrite = 0;
+uint32_t dbgEEPROMRead = 0;
 void M95P08EEPROM::readDataSingle(uint32_t address, uint8_t *storage, uint32_t bytesCount)
 {
     address = address & 0xFFFFF;
@@ -171,8 +173,8 @@ void M95P08EEPROM::readDataSingle(uint32_t address, uint8_t *storage, uint32_t b
             (uint8_t)(address >> 0) & 0xFF};
 
     M95P08EEPROM::slaveSelect();
-    M95P08EEPROM::write(toSend, 4);
-    M95P08EEPROM::read(storage, bytesCount);
+    dbgEEPROMWrite = M95P08EEPROM::write(toSend, 4);
+    dbgEEPROMRead = M95P08EEPROM::read(storage, bytesCount);
     M95P08EEPROM::slaveRelease();
 }
 
@@ -375,10 +377,10 @@ void M95P08EEPROM::softwareReset()
 
 
 uint32_t M95P08EEPROM::write(uint8_t *data, uint32_t bytesCount)
-{ return HAL_SPI_Transmit(_spiHandler, data, bytesCount, HAL_MAX_DELAY); }
+{ return HAL_SPI_Transmit(_spiHandler, data, bytesCount, 10); }
 
 uint32_t M95P08EEPROM::read(uint8_t *storage, uint32_t bytesCount)
-{ return HAL_SPI_Receive(_spiHandler, storage, bytesCount, HAL_MAX_DELAY); }
+{ return HAL_SPI_Receive(_spiHandler, storage, bytesCount, 10); }
 
 
 void M95P08EEPROM::slaveSelect()
@@ -386,7 +388,7 @@ void M95P08EEPROM::slaveSelect()
     if (M95P08EEPROM::_hwCtrSSLo == nullptr) return;
 
     M95P08EEPROM::_hwCtrSSLo();
-    for (uint8_t wait = 0; wait < 100; wait++);
+//    for (uint8_t wait = 0; wait < 100; wait++);
 }
 
 
@@ -394,6 +396,6 @@ void M95P08EEPROM::slaveRelease()
 {
     if (M95P08EEPROM::_hwCtrSSHi == nullptr) return;
 
-    for (uint8_t wait = 0; wait < 100; wait++);
+//    for (uint8_t wait = 0; wait < 100; wait++);
     M95P08EEPROM::_hwCtrSSHi();
 }
